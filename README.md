@@ -1,11 +1,17 @@
 # KeyLayoutFixer
 
+> [فارسی](README_fa.md)
+
 A cross-platform Persian/English keyboard layout converter — a terminal tool first, with a small tray app for converting text anywhere.
 
 [![CI](https://github.com/erffanhub-00/KeyLayoutFixer-Ultimate/actions/workflows/ci.yml/badge.svg)](https://github.com/erffanhub-00/KeyLayoutFixer-Ultimate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Typed `sghl` while the English layout was active? That was `سلام`. Select text anywhere, press `Ctrl+Shift+K`, and it is fixed. Works on Windows, macOS and Linux.
+
+## Download
+
+Standalone binaries for Windows, macOS and Linux are on the [Releases](https://github.com/erffanhub-00/KeyLayoutFixer-Ultimate/releases) page — no Python needed. Or install from source below.
 
 ## Features
 
@@ -128,16 +134,6 @@ pyinstaller --onefile --name klf --collect-all pystray --collect-all pynput klf.
 
 That produces a single-file `klf` binary (tray mode included) in `dist/`. The same command runs on the Windows runner in `.github/workflows/release.yml` to build the Windows `.exe` for a release.
 
-## فارسی | Persian
-
-ابزار تبدیل چیدمان کیبورد فارسی و انگلیسی — ترمینال‌محور و کراس‌پلتفرم (ویندوز، مک، لینوکس). اگر با چیدمان اشتباه تایپ کردی، متن را برمی‌گرداند: `sghl` می‌شود `سلام` و برعکس.
-
-- ترمینال: `klf` (تعاملی)، `echo sghl | klf` (پایپ)، `klf --text sghl`
-- تری: `klf tray` — آیکون کوچک در نوار وظیفه/منو + هات‌کی سراسری `Ctrl+Shift+K` برای تبدیل متن انتخاب‌شده در هر برنامه، و `Ctrl+Shift+Z` برای برگرداندن
-- تاریخچه: `klf history` با جستجو و خروجی CSV
-- جدول نگاشت کلیدها بر اساس استاندارد ISIRI 9147 بررسی شده و تبدیل دوطرفه دقیق است
-
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
@@ -145,6 +141,7 @@ MIT — see [LICENSE](LICENSE).
 ---
 
 ## Me
+
 [![Telegram](https://img.shields.io/badge/Telegram-erffan__hub-blue?style=for-the-badge&logo=telegram)](https://t.me/erffan_hub)
 [![Twitter](https://img.shields.io/badge/Twitter-@Erffanhub__00-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Erffanhub_00)
 [![Gist](https://img.shields.io/badge/Gist-Profile-000000?style=for-the-badge&logo=github)](https://gist.github.com/erffanhub-00)
