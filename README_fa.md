@@ -4,6 +4,9 @@
 
 ابزار تبدیل چیدمان کیبورد فارسی و انگلیسی — ترمینال‌محور و کراس‌پلتفرم (ویندوز، مک، لینوکس). اگر با چیدمان اشتباه تایپ کردی، متن را برمی‌گرداند: `sghl` می‌شود `سلام` و برعکس. اول یه ابزار ترمیناله، با یه اپ کوچیک تری برای تبدیل متن همه‌جا.
 
+[![CI](https://github.com/erffanhub-00/KeyLayoutFixer-Ultimate/actions/workflows/ci.yml/badge.svg)](https://github.com/erffanhub-00/KeyLayoutFixer-Ultimate/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 `sghl` رو تایپ کردی در حالی که چیدمان انگلیسی فعال بود؟ اون `سلام` بود. متن رو هر جایی انتخاب کن، `Ctrl+Shift+K` رو بزن، درست می‌شه. روی ویندوز، مک و لینوکس کار می‌کنه.
 
 ## دانلود
