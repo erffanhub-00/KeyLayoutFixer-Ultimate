@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 — 2026-12-10
+
+### Fixed
+
+- Aligned the package version with the release line after the v1.0.1
+  release shipped artifacts still named 1.0.0.
+- Removed the stale manual-install header from the release workflow.
+
 ## 1.0.0 — 2026-11-06
 
 Cross-platform Python rewrite. This version replaces the old AutoHotkey

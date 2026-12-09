@@ -141,4 +141,4 @@ def test_cli_works_when_console_encoding_is_not_utf8(monkeypatch, tmp_path):
 def test_version_flag(tmp_path):
     result = run_cli(["--version"], tmp_path=tmp_path)
     assert result.returncode == 0
-    assert "1.0.0" in result.stdout
+    assert "1.0.2" in result.stdout
