@@ -18,7 +18,7 @@ Standalone binaries for Windows, macOS and Linux are on the [Releases](https://g
 - **Two-way conversion** — English layout to Persian and back, with automatic direction detection (whichever script dominates wins)
 - **Terminal tool** — interactive mode, pipe/stdin mode (`echo sghl | klf`), and one-shot `--text`
 - **Tray mode** — `klf tray` puts a small icon in the taskbar/menu bar; the global hotkey converts the current selection in any app, and `Ctrl+Shift+Z` undoes it
-- **History** — every conversion is saved as JSON, with search and CSV export (`klf history`)
+- **History (opt-in)** — off by default; if you enable it, conversions are saved as JSON, with search and CSV export (`klf history`)
 - **Verified mapping** — the Persian/English key table is checked against ISIRI 9147 (the Iranian national standard), and converting twice returns the original text
 - **No dependencies for the terminal tool** — the tray mode needs `pystray`, `pynput` and `pyperclip` (`pip install "keylayoutfixer[tray]"`)
 
@@ -70,7 +70,7 @@ klf history --export history.csv
 klf history --clear          # asks for confirmation; --yes skips it
 ```
 
-History lives in the platform data directory (`~/.local/share/keylayoutfixer/history.json` on Linux, `%APPDATA%/KeyLayoutFixer` on Windows, `~/Library/Application Support/KeyLayoutFixer` on macOS). Settings (`config.json`: hotkeys, history on/off, history size) live in the matching config directory. Both can be overridden with `KEYLAYOUTFIXER_DATA_DIR` and `KEYLAYOUTFIXER_CONFIG_DIR`.
+History is **off by default** — nothing is recorded until you explicitly opt in by setting `"keep_history": true` in `config.json`. When enabled, history is stored as **plaintext JSON** (anyone who can read the file can read your conversions; on POSIX the directory is created `0700` and the file `0600`), so do not enable it if you convert passwords or secrets. `"max_history"` caps how many entries are kept (default 200, maximum 1000; `0` records nothing). History lives in the platform data directory (`~/.local/share/keylayoutfixer/history.json` on Linux, `%APPDATA%/KeyLayoutFixer` on Windows, `~/Library/Application Support/KeyLayoutFixer` on macOS). Settings (`config.json`: hotkeys, history on/off, history size) live in the matching config directory. Both can be overridden with `KEYLAYOUTFIXER_DATA_DIR` and `KEYLAYOUTFIXER_CONFIG_DIR`.
 
 ### Tray
 

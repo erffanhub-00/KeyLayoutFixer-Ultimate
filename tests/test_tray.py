@@ -174,3 +174,82 @@ def test_tray_run_fails_clearly_when_display_missing(monkeypatch, tmp_path):
 
     with pytest.raises(RuntimeError, match="cannot start here"):
         run_tray()
+
+
+def test_convert_no_change_restores_clipboard(monkeypatch):
+    # converted == text must not leave the clipboard cleared.
+    from keylayoutfixer.tray import TrayApp
+
+    store, keys = _fake_clipboard(monkeypatch, selection="!!!")
+    app = TrayApp({"keep_history": False, "max_history": 200})
+    app.convert_clipboard()
+    assert store["text"] == "stale clipboard"
+    assert app.last is None
+    assert keys.count(("press", "v")) == 0
+
+
+def test_convert_paste_failure_restores_clipboard(monkeypatch):
+    from keylayoutfixer.tray import TrayApp
+
+    store, _keys = _fake_clipboard(monkeypatch, selection="sghl")
+    app = TrayApp({"keep_history": False, "max_history": 200})
+
+    def boom():
+        raise RuntimeError("paste failed")
+
+    monkeypatch.setattr(app, "_paste", boom)
+    app.convert_clipboard()  # must not raise
+    assert store["text"] == "stale clipboard"
+    assert app.last is None
+
+
+def test_convert_clipboard_changed_midflight_aborts(monkeypatch):
+    # Another app changes the clipboard while we wait: abort, restore
+    # the previous content, paste nothing, record nothing.
+    import keylayoutfixer.tray as tray
+    from keylayoutfixer.tray import TrayApp
+
+    store, keys = _fake_clipboard(monkeypatch, selection="sghl")
+    real_sleep = tray.time.sleep
+    calls = {"count": 0}
+
+    def changing_sleep(seconds):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            store["text"] = "someone else's text"
+        real_sleep(0)
+
+    monkeypatch.setattr(tray.time, "sleep", changing_sleep)
+    app = TrayApp({"keep_history": False, "max_history": 200})
+    app.convert_clipboard()
+    assert store["text"] == "stale clipboard"
+    assert app.last is None
+    assert keys.count(("press", "v")) == 0
+
+
+def test_undo_paste_failure_restores_converted(monkeypatch):
+    from keylayoutfixer.tray import TrayApp
+
+    store, _keys = _fake_clipboard(monkeypatch, selection="sghl")
+    app = TrayApp({"keep_history": False, "max_history": 200})
+    app.convert_clipboard()
+    assert store["text"] == "سلام"
+
+    def boom():
+        raise RuntimeError("paste failed")
+
+    monkeypatch.setattr(app, "_paste", boom)
+    app.undo_last()  # must not raise
+    assert store["text"] == "سلام"  # converted text put back
+    assert app.last == ("sghl", "سلام")  # undo can be retried
+
+
+def test_tray_history_requires_explicit_true(monkeypatch, tmp_path):
+    from keylayoutfixer.tray import TrayApp
+
+    monkeypatch.setenv("KEYLAYOUTFIXER_DATA_DIR", str(tmp_path / "data"))
+    assert TrayApp({"keep_history": "true", "max_history": 200}).history is None
+    assert TrayApp({"max_history": 200}).history is None
+    app = TrayApp({"keep_history": True, "max_history": 999999})
+    assert app.history is not None
+    assert app.history.max_items == 1000

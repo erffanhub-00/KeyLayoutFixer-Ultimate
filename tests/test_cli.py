@@ -80,7 +80,25 @@ def test_empty_stdin_exits_cleanly(tmp_path):
     assert result.stdout == ""
 
 
+def enable_history(tmp_path):
+    """History is off by default; opt in explicitly via config."""
+    config_dir = tmp_path / "config"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    (config_dir / "config.json").write_text(
+        '{"keep_history": true}', encoding="utf-8"
+    )
+
+
+def test_history_is_off_by_default(tmp_path):
+    result = run_cli(["--text", "sghl"], tmp_path=tmp_path)
+    assert result.returncode == 0
+    assert not (tmp_path / "data" / "history.json").exists()
+    result = run_cli(["history"], tmp_path=tmp_path)
+    assert "No history yet" in result.stdout
+
+
 def test_history_records_and_lists(tmp_path):
+    enable_history(tmp_path)
     run_cli(["--text", "sghl"], tmp_path=tmp_path)
     run_cli(["--text", "سلام"], tmp_path=tmp_path)
     result = run_cli(["history"], tmp_path=tmp_path)
@@ -96,6 +114,7 @@ def test_history_records_and_lists(tmp_path):
 
 
 def test_history_search_and_export(tmp_path):
+    enable_history(tmp_path)
     run_cli(["--text", "sghl"], tmp_path=tmp_path)
     run_cli(["--text", "hello"], tmp_path=tmp_path)
     result = run_cli(["history", "--search", "سلام"], tmp_path=tmp_path)
@@ -111,6 +130,7 @@ def test_history_search_and_export(tmp_path):
 
 
 def test_history_clear(tmp_path):
+    enable_history(tmp_path)
     run_cli(["--text", "sghl"], tmp_path=tmp_path)
     result = run_cli(["history", "--clear", "--yes"], tmp_path=tmp_path)
     assert result.returncode == 0
@@ -142,3 +162,33 @@ def test_version_flag(tmp_path):
     result = run_cli(["--version"], tmp_path=tmp_path)
     assert result.returncode == 0
     assert "1.0.2" in result.stdout
+
+
+def test_history_display_strips_terminal_escapes(tmp_path):
+    # A crafted history entry must not inject ANSI escapes into the
+    # terminal when listed.
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(parents=True)
+    entry = {
+        "time": "2026-01-01T00:00:00",
+        "original": "\x1b[2J\x1b[31mevil\x07",
+        "converted": "\x1b]8;;http://example.invalid\x07link",
+        "dir": "enToFa",
+    }
+    (data_dir / "history.json").write_text(json.dumps([entry]), encoding="utf-8")
+    result = run_cli(["history"], tmp_path=tmp_path)
+    assert result.returncode == 0
+    assert "\x1b" not in result.stdout
+    assert "\x07" not in result.stdout
+    assert "evil" in result.stdout
+
+
+def test_pipe_mode_rejects_oversized_stdin(tmp_path):
+    from keylayoutfixer.cli import MAX_STDIN_CHARS
+
+    result = run_cli(
+        [], input_text="a" * (MAX_STDIN_CHARS + 1), tmp_path=tmp_path
+    )
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert "larger than" in result.stderr

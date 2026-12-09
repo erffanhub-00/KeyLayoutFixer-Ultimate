@@ -14,6 +14,22 @@ htmlcov/
 
 # Local user data (settings/history live in the user data dir, not the repo)
 *.log
+history.json
+history.json.corrupt
+config.json
+config.json.corrupt
+
+# Secrets / credentials — never commit these
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+id_rsa*
+*.p12
+credentials*.json
 
 # OS
 .DS_Store

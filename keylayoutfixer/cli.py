@@ -17,6 +17,7 @@ Usage:
 """
 
 import argparse
+import re
 import sys
 
 from . import __version__
@@ -25,6 +26,21 @@ from .convert import convert_text, detect_source
 from .history import History
 
 DIRECTION_LABEL = {"en": "enToFa", "fa": "faToEn"}
+
+# Pipe-mode input cap: refuse absurd stdin instead of reading it all
+# into memory. Far above any realistic layout-conversion text.
+MAX_STDIN_CHARS = 1_000_000
+
+# C0/C1 control characters and DEL: stripped from *stored* history
+# text before printing, so a crafted history entry cannot inject
+# ANSI escape sequences into the terminal. Conversion output itself
+# is the user's own text and is printed verbatim.
+_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+def _safe_terminal(text):
+    """Replace control characters with a space for terminal display."""
+    return _CONTROL_CHARS.sub(" ", str(text))
 
 
 def _ensure_utf8_stdio():
@@ -126,23 +142,26 @@ def _run_history(argv):
         return 0
     if args.export:
         path = history.export_csv(args.export)
-        print(f"Exported {len(history.items)} entries to {path}")
+        print(f"Exported {len(history.items)} entries to {_safe_terminal(path)}")
         return 0
     entries = history.search(args.search) if args.search else history.list()
     if args.limit:
-        entries = entries[: args.limit]
+        entries = entries[: min(max(args.limit, 0), 1000)]
     if not entries:
         print("No history yet. Convert some text first.")
         return 0
     for index, entry in enumerate(entries, start=1):
         arrow = "EN->FA" if entry["dir"] == "enToFa" else "FA->EN"
-        original = entry["original"]
-        converted = entry["converted"]
+        original = _safe_terminal(entry["original"])
+        converted = _safe_terminal(entry["converted"])
         if len(original) > 60:
             original = original[:57] + "..."
         if len(converted) > 60:
             converted = converted[:57] + "..."
-        print(f"{index}. [{entry['time']}] {arrow}: {original} => {converted}")
+        print(
+            f"{index}. [{_safe_terminal(entry['time'])}] {arrow}: "
+            f"{original} => {converted}"
+        )
     return 0
 
 
@@ -188,7 +207,14 @@ def _run_convert(argv):
 
     if not sys.stdin.isatty():
         # Pipe mode: convert stdin line by line, keep empty lines.
-        data = sys.stdin.read()
+        data = sys.stdin.read(MAX_STDIN_CHARS + 1)
+        if len(data) > MAX_STDIN_CHARS:
+            print(
+                f"klf: input is larger than {MAX_STDIN_CHARS} characters; "
+                "refusing to convert it",
+                file=sys.stderr,
+            )
+            return 2
         if data == "":
             return 0
         lines = data.split("\n")

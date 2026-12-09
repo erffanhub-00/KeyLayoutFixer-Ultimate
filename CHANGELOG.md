@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- History is now **off by default**; it is recorded only with an
+  explicit `"keep_history": true` in `config.json`. History remains
+  plaintext JSON, now in a `0700` directory with a `0600` file on
+  POSIX, written atomically via an unpredictable temp file.
+- `max_history` is clamped to 0..1000, and `0` now records nothing
+  (previously it meant unlimited).
+- Strict config validation: wrong types and unsafe hotkeys (bare
+  keys, Shift-only, `<ctrl>+c`-style shortcuts) fall back to safe
+  defaults instead of being coerced or registered globally.
+- Tray conversion restores the previous clipboard on every
+  no-op/failure path and aborts if the clipboard changes mid-flight.
+- CSV export neutralizes spreadsheet formula injection; history
+  display strips terminal control characters; config/history/stdin
+  reads are size-capped.
+- Workflows run with least-privilege permissions (write access only
+  in the release job); releases verify the tag matches the package
+  version and ship `SHA256SUMS.txt`. Added `SECURITY.md` and
+  Dependabot.
+
 ## 1.0.2 — 2026-12-10
 
 ### Fixed
