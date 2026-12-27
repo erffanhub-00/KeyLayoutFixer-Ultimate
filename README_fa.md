@@ -1,3 +1,5 @@
+![Keylayoutfixer](assets/banner-jellykit.svg)
+
 # KeyLayoutFixer
 
 > [English](README.md)
