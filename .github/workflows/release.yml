@@ -62,10 +62,16 @@ jobs:
         with:
           name: ${{ matrix.asset }}
           path: ${{ matrix.asset }}
+          if-no-files-found: error
 
   release:
     name: Publish release
     needs: build
+    # Publish whatever binaries built: one unavailable runner (e.g. a
+    # macOS queue failure) must not block the other platforms. Without
+    # this, a failed matrix leg skips this job entirely. The guard step
+    # below still fails the job if no binary artifact arrived at all.
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -78,8 +84,27 @@ jobs:
           python-version: "3.13"
       - uses: actions/download-artifact@v8
         with:
+          pattern: klf-*
           path: artifacts
           merge-multiple: true
+      - name: Require at least one binary
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          count=0
+          for asset in klf-windows-x86_64.exe klf-macos-arm64 klf-linux-x86_64; do
+            if [ -f "artifacts/$asset" ]; then
+              count=$((count + 1))
+            else
+              echo "::warning::missing binary artifact: $asset (its build job failed or was unavailable)"
+            fi
+          done
+          echo "binary artifacts present: $count/3"
+          ls -la artifacts
+          if [ "$count" -eq 0 ]; then
+            echo "::error::no binary artifacts downloaded; refusing to publish a release without binaries" >&2
+            exit 1
+          fi
       - name: Build sdist and wheel
         run: |
           python -m pip install --upgrade build
@@ -108,4 +133,5 @@ jobs:
         with:
           draft: true
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: artifacts/*
