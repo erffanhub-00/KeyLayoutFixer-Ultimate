@@ -49,7 +49,7 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
       - name: Build standalone binary
-        run: pyinstaller --onefile --name klf --clean --noconfirm --collect-all pystray --collect-all pynput klf.py
+        run: pyinstaller --onefile --icon assets/icon.ico --name klf --clean --noconfirm --collect-all pystray --collect-all pynput klf.py
       - name: Rename binary
         shell: bash
         run: |
